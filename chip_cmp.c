@@ -457,6 +457,7 @@ void InitAllChips(void)
 		ChipData = (ALL_CHIPS*)malloc(ChipCount * sizeof(ALL_CHIPS));
 	for (CurChip = 0x00; CurChip < ChipCount; CurChip ++)
 	{
+		SetChipSet(CurChip);
 		TempChp = &ChipData[CurChip];
 		memset(TempChp, 0xFF, sizeof(ALL_CHIPS));
 
@@ -469,9 +470,7 @@ void InitAllChips(void)
 		TempChp->C140.banking_type = 0x00;
 		memset(TempChp->QSound.KeyOn, 0x00, sizeof(UINT8) * 0x10);
 		memset(TempChp->BSMT2000.KeyOn, 0x00, sizeof(UINT8) * 0x10);
-		TempChp->BSMT2000.Mode = 1;
-		TempChp->BSMT2000.ADPCM = 1;
-		TempChp->BSMT2000.Voices = 12;
+		bsmt2000_write(0x7F, 1);	// initialize with mode 1
 
 		memset(&TempChp->OKIM6258.RegFirst[0x08], 0x00, 0x0D-0x08);
 		memset(TempChp->WSwan.RegData, 0x00, 0x20);
@@ -486,6 +485,8 @@ void InitAllChips(void)
 
 void ResetAllChips(void)
 {
+	// reset flags for removing redundant writes
+	// WARNING: called at "loop start" - do NOT change any chip parameter here
 	UINT8 CurChip;
 	ALL_CHIPS* TempChp;
 	UINT8 RegBak[0x05];
@@ -494,11 +495,13 @@ void ResetAllChips(void)
 
 	for (CurChip = 0x00; CurChip < ChipCount; CurChip ++)
 	{
+		SetChipSet(CurChip);
 		TempChp = &ChipData[CurChip];
 		RegBak[0x00] = TempChp->RF5C68.RegData[RF_CBANK];
 		RegBak[0x01] = TempChp->RF5C164.RegData[RF_CBANK];
 		RegBak[0x02] = TempChp->C6280.RegData[C6280_CHN_SEL];
 		RegBak[0x03] = TempChp->C140.banking_type;
+		RegBak[0x04] = TempChp->BSMT2000.Mode;
 		//RegBak[0x03] = TempChp->YM2608.RegData[0x010];
 		//RegBak[0x04] = TempChp->YM2610.RegData[0x100];
 		memcpy(ClkBak, &TempChp->OKIM6258.RegData[0x08], 0x05);
@@ -513,9 +516,6 @@ void ResetAllChips(void)
 		TempChp->C140.banking_type = RegBak[0x03];
 		memset(TempChp->QSound.KeyOn, 0x00, sizeof(UINT8) * 0x10);
 		memset(TempChp->BSMT2000.KeyOn, 0x00, sizeof(UINT8) * 0x10);
-		TempChp->BSMT2000.Mode = 1;
-		TempChp->BSMT2000.ADPCM = 1;
-		TempChp->BSMT2000.Voices = 12;
 
 		TempChp->RF5C68.RegData[RF_CBANK] = RegBak[0x00];
 		TempChp->RF5C68.RegData[RF_CHN_LOOP] = RegBak[0x00];
@@ -527,6 +527,7 @@ void ResetAllChips(void)
 		//TempChp->YM2610.RegData[0x100] = RegBak[0x04];
 		memcpy(&TempChp->OKIM6258.RegData[0x08], ClkBak, 0x05);
 		memcpy(&TempChp->VSU.RegData[0x100], VSUBak, 0x60);
+		bsmt2000_write(0x7F, RegBak[0x04]);
 	}
 	memset(StreamFreqs, 0xFF, sizeof(UINT32) * 0x100);
 
@@ -548,7 +549,7 @@ void FreeAllChips(void)
 
 void SetChipSet(UINT8 ChipID)
 {
-	ChDat = ChipData + ChipID;
+	ChDat = &ChipData[ChipID];
 
 	return;
 }
