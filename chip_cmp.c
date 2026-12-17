@@ -2731,6 +2731,7 @@ bool x1_010_write(UINT16 offset, UINT8 val)
 		}
 	}*/
 
+	// remove writes to sound driver work RAM
 	if(offset >= 0x2000)
 		return false;
 	if (offset >= 0x0A00 && offset < 0x1200)
@@ -2876,8 +2877,8 @@ bool k005289_write(UINT8 Register, UINT16 Data)
 	K005289_DATA* chip = &ChDat->K005289;
 	UINT8 ChnBase;
 
-	if (Register >= 0x06)
-		return false;
+	if (Register >= 0x08)
+		return true;
 
 	ChnBase = Register & 0x01;
 
@@ -2902,7 +2903,7 @@ bool k007232_write(UINT8 Register, UINT8 Data)
 	UINT8 FreqMode;
 
 	if (Register >= 0x20)
-		return false;
+		return true;
 
 	switch (Register & 0x7F)
 	{
@@ -2945,27 +2946,22 @@ bool ics2115_write(UINT8 Register, UINT8 Data)
 	UINT8 RegShift, RegBits;
 	UINT16 RegInd;
 
-	if (Register >= 0x04 || Register == 0x00)
-		return false;
+	if (Register >= 0x04)
+		return true;
+
+	if (Register == 0x00)
+		return false;	// strip IRQ control flags
 
 	// Register index
 	if (Register == 0x01)
 	{
-		if (Data == 0x0F)
-			return false;
-
-		if ((Data >= 0x13 && Data <= 0x3F) && (Data >= 0x4C && Data <= 0x4E))
-			return false;
-
-		if (Data >= 0x50)
-			return false;
-
 		if (! chip->RegAddrFirst && Data == chip->RegAddr)
 			return false;
 
 		chip->RegAddrFirst = JustTimerCmds;
 		chip->RegAddr = Data;
-
+		if (Data >= 0x50 && Data <= 0x5F)
+			return false;	// strip MIDI registers
 		return true;
 	}
 	RegBits = Register & 1;
@@ -3045,7 +3041,9 @@ bool ics2115_write(UINT8 Register, UINT8 Data)
 			break;
 
 		default:
-			return false;
+			if (chip->RegAddr >= 0x50 && chip->RegAddr <= 0x5F)
+				return false;	// strip MIDI registers
+			return true;
 	}
 
 	RegShift = RegBits << 3;
@@ -3070,35 +3068,22 @@ bool mikey_write(UINT8 Register, UINT8 Data)
 	MIKEY_DATA* chip = &ChDat->Mikey;
 
 	if (Register < 0x20)
-		return false;
+	{
+		return false;	// strip timer (TODO: sure about that?)
+	}
 	else if (Register < 0x40)
 	{
 		// don't strip counter, direct output and shifter write
 		switch (Register & 0x07)
 		{
-		case 0x01:
-		case 0x02:
-		case 0x03:
-		case 0x04:
-		case 0x05:
-		case 0x06:
-		case 0x07:
+		case 0x01:	// FEEDBACK
+		case 0x02:	// OUTPUT
+		case 0x03:	// SHIFT
+		case 0x04:	// BACKUP
+		case 0x05:	// CONTROL
+		case 0x06:	// COUNTER
+		case 0x07:	// OTHER
 			return true;
-		}
-	}
-	else
-	{
-		switch (Register)
-		{
-		case 0x40:
-		case 0x41:
-		case 0x42:
-		case 0x43:
-		case 0x44:
-		case 0x50:
-			break;
-		default:
-			return false;
 		}
 	}
 
@@ -3119,10 +3104,6 @@ bool okim5205_write(UINT8 Port, UINT8 Data)
 	{
 	case 0x01: // doesn't strip data write
 		return true;
-	case 0x03:
-	case 0x06:
-	case 0x07:
-		return false;
 	}
 
 	if (! chip->RegFirst[Port] && Data == chip->RegData[Port])
@@ -3139,39 +3120,15 @@ bool okim5232_write(UINT8 Register, UINT8 Data)
 	OKIM5232_DATA* chip = &ChDat->OKIM5232;
 
 	if (Register >= 0x24)
-		return false;
+		return true;
 
+	if (Register < 0x08) // pitch/keyon
+		return true;
 	switch (Register)
 	{
-	case 0x00: // pitch/keyon
-	case 0x01:
-	case 0x02:
-	case 0x03:
-	case 0x04:
-	case 0x05:
-	case 0x06:
-	case 0x07:
-	case 0x0C: // per group control
-	case 0x0D:
+	case 0x0C: // per group control 1
+	case 0x0D: // per group control 2
 		return true;
-	case 0x08: // per group attack/decay
-	case 0x09:
-	case 0x0A:
-	case 0x0B:
-	case 0x10: // per output volume
-	case 0x11:
-	case 0x12:
-	case 0x13:
-	case 0x14:
-	case 0x15:
-	case 0x16:
-	case 0x17:
-	case 0x18:
-	case 0x19:
-	case 0x1A:
-	case 0x1E:
-	case 0x1F:
-		break;
 	case 0x20:	// Master Clock 000000dd
 	case 0x21:	// Master Clock 0000dd00
 	case 0x22:	// Master Clock 00dd0000
@@ -3189,8 +3146,6 @@ bool okim5232_write(UINT8 Register, UINT8 Data)
 		chip->RegData[Register] = Data;
 		chip->RegFirst[Register] = 0x00;
 		break;
-	default:
-		return false;
 	}
 
 	if (! chip->RegFirst[Register] && Data == chip->RegData[Register])
@@ -3244,20 +3199,12 @@ bool bsmt2000_write(UINT8 Offset, UINT16 Value)
 		return true;
 	}
 
-	if (chip->Mode > 0x07)
-		return false;
-
 	// Standard voices (interleaved register layout)
 	if (Offset < 0x6d)
 	{
-		int voice_index;
 		int regindex = BSMT2000_REG_TOTAL - 1;
-		while (Offset < bsmt2000_regmap[chip->Mode][regindex])
+		while (regindex >= 0 && Offset < bsmt2000_regmap[chip->Mode][regindex])
 			--regindex;
-
-		voice_index = Offset - bsmt2000_regmap[chip->Mode][regindex];
-		if (voice_index >= chip->Voices)
-			return false;
 
 		switch (regindex)
 		{
@@ -3270,21 +3217,14 @@ bool bsmt2000_write(UINT8 Offset, UINT16 Value)
 	// Compressed/ADPCM channel (11-voice model only)
 	else if (Offset >= 0x6d)
 	{
-		if (chip->ADPCM == 0)
-			return false;
-
 		switch (Offset)
 		{
-		case 0x6e: // main right channel volume control, used when ADPCM is alreay playing
+		case 0x6e: // main right channel volume control, used when ADPCM is already playing
 		case 0x74:
 		case 0x75:
-		case 0x70: // main left channel volume control, used when ADPCM is alreay playing
+		case 0x70: // main left channel volume control, used when ADPCM is already playing
 		case 0x78:
 			return true;
-		case 0x6f:
-			break;
-		default:
-			return false;
 		}
 	}
 
