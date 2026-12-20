@@ -9,6 +9,10 @@
 #include <locale.h>	// for setlocale()
 #include <zlib.h>
 
+#ifdef _MSC_VER
+#define snprintf	_snprintf
+#endif
+
 #include "stdtype.h"
 #include "stdbool.h"
 #include "VGMFile.h"
@@ -326,6 +330,7 @@ static void ReadPlaylist(const char* FileName)
 	char TempStr[MAX_PATH];
 	char FileVGM[MAX_PATH];
 	char* RetStr;
+	int numChrs;
 
 	RetStr = (char*)GetFTitle(FileName);
 	if (RetStr != FileName)
@@ -355,7 +360,7 @@ static void ReadPlaylist(const char* FileName)
 		//if (RetStr)
 		//	*RetStr = '\0';	// remove NewLine-Character
 		RetStr = TempStr + strlen(TempStr) - 0x01;
-		while(*RetStr < 0x20)
+		while(RetStr >= TempStr && *RetStr < 0x20)
 		{
 			*RetStr = '\0';	// remove NewLine-Characters
 			RetStr --;
@@ -382,8 +387,13 @@ static void ReadPlaylist(const char* FileName)
 			}
 		}
 
-		strcpy(FileVGM, FilePath);
-		strcat(FileVGM, TempStr);
+		numChrs = snprintf(FileVGM, MAX_PATH, "%s%s", FilePath, TempStr);
+		if (numChrs < 0 || numChrs >= MAX_PATH)
+		{
+			printf("Line %u: Path too long!\n", 1 + LineNo);
+			LineNo ++;
+			continue;
+		}
 		if (! OpenVGMFile(FileVGM))
 			printf("%s\tError opening the file!\n", GetFTitle(TempStr));
 		LineNo ++;

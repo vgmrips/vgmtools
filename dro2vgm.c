@@ -142,6 +142,8 @@ static bool OpenDROFile(const char* FileName)
 	DRODataLen = fread(DROData, 0x01, DRODataLen, hFile);
 
 	CurPos = 0x00;
+	if (CurPos + sizeof(DRO_HEADER) > DRODataLen)
+		goto OpenErr;
 	memcpy(&DROHead, &DROData[0x00], sizeof(DRO_HEADER));
 	CurPos += sizeof(DRO_HEADER);
 
@@ -173,11 +175,15 @@ static bool OpenDROFile(const char* FileName)
 		switch(DROHead.iVersionMajor)
 		{
 		case 0:	// Version 0
+			if (CurPos + 0x09 > DRODataLen)
+				goto OpenErr;
 			memcpy(&DRO_V1, &DROData[CurPos + 0x00], 0x08);
 			DRO_V1.iHardwareType = DROData[CurPos + 0x08];
 			CurPos += 0x09;
 			break;
 		case 1:	// Version 1
+			if (CurPos + sizeof(DRO_VER_HEADER_1) > DRODataLen)
+				goto OpenErr;
 			memcpy(&DRO_V1, &DROData[CurPos], sizeof(DRO_VER_HEADER_1));
 			CurPos += sizeof(DRO_VER_HEADER_1);
 			break;
@@ -205,6 +211,8 @@ static bool OpenDROFile(const char* FileName)
 
 		break;
 	case 2:	// Version 2 (DosBox Version 0.73)
+		if (CurPos + 0x0E > DRODataLen)
+			goto OpenErr;
 		// sizeof(DRO_VER_HEADER_2) returns 0x10, but the exact size is 0x0E
 		memcpy(&DROInf, &DROData[CurPos], 0x0E);
 		CurPos += 0x0E;
@@ -216,6 +224,8 @@ static bool OpenDROFile(const char* FileName)
 
 	if (DROInf.iCodemapLength)
 	{
+		if (CurPos + DROInf.iCodemapLength > DRODataLen)
+			goto OpenErr;
 		DROCodemap = (UINT8*)malloc(DROInf.iCodemapLength * sizeof(UINT8));
 		memcpy(DROCodemap, &DROData[CurPos], DROInf.iCodemapLength);
 		CurPos += DROInf.iCodemapLength;
@@ -292,7 +302,7 @@ static void ConvertDRO2VGM(void)
 	UINT32 VGMSmplC;
 	UINT32 SmplVal;
 
-	VGMDataLen = DRODataLen * 0x04; // this should be 200% safe
+	VGMDataLen = VGMHead.lngDataOffset + DRODataLen * 4; // this should be 200% safe
 	VGMData = (UINT8*)malloc(VGMDataLen);
 
 	printf("DRO File Version: %u.%02u\n", DROHead.iVersionMajor, DROHead.iVersionMinor);

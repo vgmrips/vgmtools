@@ -342,11 +342,11 @@ static long add_unshared( byte* in_begin, long in_size, long* offsets, byte* sha
 	return shared_size;
 }
 
-static byte* add_pcm_refs( byte const* in, byte const* in_loop, long const* offsets,
+static byte* add_pcm_refs( byte const* in, byte const* in_end, byte const* in_loop, long const* offsets,
 		byte const* samples, long samples_size, byte* out, byte** out_loop )
 {
 	long pcm_offset = -1;
-	while ( *in != cmd_end )
+	while ( in < in_end && *in != cmd_end )
 	{
 		// write pcm data after any data blocks, before any other commands
 		if ( samples_size && *in != cmd_data_block )
@@ -407,7 +407,8 @@ static byte* add_pcm_refs( byte const* in, byte const* in_loop, long const* offs
 				*out++ = *in++;
 		}
 	}
-	*out++ = cmd_end;
+	if ( in < in_end && *in == cmd_end )
+		*out++ = cmd_end;
 	
 	return out;
 }
@@ -419,19 +420,26 @@ static long copy_header( byte const* in, byte* out, byte const** loop_begin )
 	memcpy( out, in, sizeof (header_t) );
 	header_t const* h = (header_t*) out;
 	
+	long eof_offset = get_le32( h->eof_offset );
+	if ( eof_offset )
+		eof_offset += offsetof (header_t,eof_offset);
+	
 	long loop_offset = get_le32( h->loop_offset );
 	if ( loop_offset )
 		*loop_begin = in + loop_offset + offsetof (header_t,loop_offset);
 	
-	long header_size = sizeof (header_t);
-	if ( get_le32( h->version ) >= 0x150 )
-	{
-		header_size = get_le32( h->data_offset ) + offsetof (header_t,data_offset);
-		assert( header_size >= sizeof (header_t) );
-		memcpy( out, in, header_size );
-	}
+	long data_offset = get_le32( h->data_offset );
+	if ( data_offset )
+		data_offset += offsetof (header_t,data_offset);
+	if ( !data_offset || get_le32( h->version ) < 0x150 )
+		data_offset = sizeof (header_t);
+
+	if ( data_offset > eof_offset )
+		data_offset = eof_offset;
 	
-	return header_size;
+	memcpy( out, in, data_offset );
+	
+	return data_offset;
 }   
 
 static long copy_trailer( byte const* in_begin, byte const* in, long in_size,
@@ -473,7 +481,7 @@ static long unoptimize_pcm_data( byte const* in_begin, long in_size, byte* out_b
 	long samples_size = 0;
 	long samples_pos = -1;
 	long pcm_end = 0;
-	while ( *in != cmd_end )
+	while ( in < in_begin + in_size && *in != cmd_end )
 	{
 		if ( in - in_begin >= in_size )
 			return verify_failed;
@@ -540,7 +548,8 @@ static long unoptimize_pcm_data( byte const* in_begin, long in_size, byte* out_b
 				*out++ = *in++;
 		}
 	}
-	*out++ = *in++;
+	if ( in < in_begin + in_size && *in == cmd_end )
+		*out++ = *in++;
 	
 	return copy_trailer( in_begin, in, in_size, out_begin, out, out_loop );
 }
@@ -564,7 +573,7 @@ long optimize_pcm_data( void const* in_beginv, long in_size, void* out_beginv, i
 	long raw_pcm_size = 0;
 	int delays_optimized = false;
 	byte const* in = in_begin + header_size;
-	while ( *in != cmd_end )
+	while ( in < in_begin + in_size && *in != cmd_end )
 	{
 		if ( (in [0] == cmd_data_block && in [2] == pcm_block_type) ||
 				in [0] == cmd_pcm_seek )
@@ -585,7 +594,8 @@ long optimize_pcm_data( void const* in_beginv, long in_size, void* out_beginv, i
 		
 		in += command_len( in );
 	}
-	in++;
+	if ( in < in_begin + in_size && *in == cmd_end )
+		in++;
 	
 	// determine shared samples
 	byte* samples = (byte*) malloc( raw_pcm_size + 1 );
@@ -608,7 +618,7 @@ long optimize_pcm_data( void const* in_beginv, long in_size, void* out_beginv, i
 	
 	// convert pcm writes into references to shared data
 	byte* out_loop = NULL;
-	byte* out = add_pcm_refs( in_begin + header_size, loop_begin, pcm_offsets,
+	byte* out = add_pcm_refs( in_begin + header_size, in_begin + in_size, loop_begin, pcm_offsets,
 			samples, samples_size, out_begin + header_size, &out_loop );
 	
 	free( pcm_offsets );

@@ -17,6 +17,10 @@
 #define MAX_PATH	PATH_MAX
 #endif
 
+#ifdef _MSC_VER
+#define snprintf	_snprintf
+#endif
+
 #include "stdtype.h"
 #include "stdbool.h"
 #include "common.h"
@@ -287,6 +291,7 @@ static void ReadDirectory(const char* DirName)
 	char FileName[MAX_PATH];
 	char* TempPnt;
 	char* FileExt;
+	int numChrs;
 
 	strcpy(FilePath, DirName);
 	TempPnt = strrchr(FilePath, '\\');
@@ -296,8 +301,12 @@ static void ReadDirectory(const char* DirName)
 	TempPnt = strrchr(FilePath, '\\');
 	if (TempPnt != NULL)
 		TempPnt[0x01] = 0x00;
-	strcpy(FileName, FilePath);
-	strcat(FileName, "*.wav");
+	numChrs = snprintf(FileName, MAX_PATH, "%s%s", FilePath, "*.wav");
+	if (numChrs < 0 || numChrs >= MAX_PATH)
+	{
+		printf("Path too long!\n");
+		return;
+	}
 
 	hFindFile = FindFirstFile(FileName, &FindFileData);
 	if (hFindFile == INVALID_HANDLE_VALUE)
@@ -349,6 +358,7 @@ static void ReadPlaylist(const char* FileName)
 	char TempStr[MAX_PATH];
 	char FileVGM[MAX_PATH];
 	char* RetStr;
+	int numChrs;
 
 	RetStr = strrchr(FileName, '\\');
 	if (RetStr != NULL)
@@ -379,7 +389,7 @@ static void ReadPlaylist(const char* FileName)
 		//if (RetStr)
 		//	*RetStr = 0x00;	// remove NewLine-Character
 		RetStr = TempStr + strlen(TempStr) - 0x01;
-		while(*RetStr < 0x20)
+		while(RetStr >= TempStr && *RetStr < 0x20)
 		{
 			*RetStr = 0x00;	// remove NewLine-Characters
 			RetStr --;
@@ -410,8 +420,13 @@ static void ReadPlaylist(const char* FileName)
 		if (RetStr != NULL)
 			strcpy(RetStr + 1, "wav");
 
-		strcpy(FileVGM, FilePath);
-		strcat(FileVGM, TempStr);
+		numChrs = snprintf(FileVGM, MAX_PATH, "%s%s", FilePath, TempStr);
+		if (numChrs < 0 || numChrs >= MAX_PATH)
+		{
+			printf("Line %u: Path too long!\n", 1 + LineNo);
+			LineNo ++;
+			continue;
+		}
 		RetStr = strrchr(TempStr, '\\');
 		if (RetStr == NULL)
 			RetStr = TempStr;

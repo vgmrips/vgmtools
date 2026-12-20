@@ -13,6 +13,10 @@
 #include <sys/stat.h>
 #endif
 
+#ifdef _MSC_VER
+#define snprintf	_snprintf
+#endif
+
 #include "stdtype.h"
 #include "stdbool.h"
 #include "VGMFile.h"
@@ -412,9 +416,14 @@ static void ReadDirectory(const char* DirName)
 	char FileName[MAX_PATH];
 	char* TempPnt;
 	char* FileExt;
+	int numChrs;
 
-	strcpy(FileName, DirName);
-	strcat(FileName, "*.vg?");
+	numChrs = snprintf(FileName, MAX_PATH, "%s%s", DirName, "*.vg?");
+	if (numChrs < 0 || numChrs >= MAX_PATH)
+	{
+		printf("Path too long!\n");
+		return;
+	}
 
 #ifdef WIN32
 	hFindFile = FindFirstFile(FileName, &FindFileData);
