@@ -282,10 +282,10 @@ static bool OpenVGMFile(const char* FileName)
 			CPMode = GetConsoleOutputCP();
 		else // Outputting to file
 			CPMode = CP_ACP;
-		CurTrkEntry->Title = (char*)malloc(TempLng + 0x01);
-		WideCharToMultiByte(CPMode, 0x00, VGMTag.strTrackNameE, -1, CurTrkEntry->Title, TempLng + 0x01, NULL, NULL);
+		CurTrkEntry->Title = (char*)malloc(TempLng + 1);
+		WideCharToMultiByte(CPMode, 0x00, VGMTag.strTrackNameE, -1, CurTrkEntry->Title, TempLng + 1, NULL, NULL);
 #else
-		CurTrkEntry->Title = (char*)malloc(TempLng + 0x01);
+		CurTrkEntry->Title = (char*)malloc(TempLng + 1);
 		wcstombs(CurTrkEntry->Title, VGMTag.strTrackNameE, TempLng);
 #endif
 		CurTrkEntry->Title[TempLng] = '\0';
@@ -298,7 +298,7 @@ static bool OpenVGMFile(const char* FileName)
 		else
 			TempPnt ++;
 		TempLng = strlen(TempPnt);
-		CurTrkEntry->Title = (char*)malloc(TempLng + 0x01);
+		CurTrkEntry->Title = (char*)malloc(TempLng + 1);
 		strcpy(CurTrkEntry->Title, TempPnt);
 		TempPnt = strrchr(CurTrkEntry->Title, '.');
 		if (TempPnt != NULL)
@@ -407,7 +407,7 @@ static void AddDummyFile(const char* FileName)
 	else
 		TempPnt ++;
 	TempLng = strlen(TempPnt);
-	CurTrkEntry->Title = (char*)malloc(TempLng + 0x01);
+	CurTrkEntry->Title = (char*)malloc(TempLng + 1);
 	strcpy(CurTrkEntry->Title, TempPnt);
 	TempPnt = strrchr(CurTrkEntry->Title, '.');
 	if (TempPnt != NULL)
@@ -441,7 +441,7 @@ static void ReadDirectory(const char* DirName)
 
 	TempPnt = strrchr(FilePath, DIR_SEP);
 	if (TempPnt != NULL)
-		TempPnt[0x01] = '\0';
+		TempPnt[1] = '\0';
 	numChrs = snprintf(FileName, MAX_PATH, "%s%s", FilePath, "*.vg?");
 	if (numChrs < 0 || numChrs >= MAX_PATH)
 	{
@@ -572,7 +572,7 @@ static void ReadPlaylist(const char* FileName)
 		//RetStr = strchr(TempStr, 0x0D);
 		//if (RetStr)
 		//	*RetStr = '\0';	// remove NewLine-Character
-		RetStr = TempStr + strlen(TempStr) - 0x01;
+		RetStr = TempStr + strlen(TempStr) - 1;
 		while(RetStr >= TempStr && *RetStr < 0x20)
 		{
 			*RetStr = '\0';	// remove NewLine-Characters
@@ -813,7 +813,7 @@ UINT32 GetTitleLines(UINT32* StrAlloc, char** String, const char* TitleStr)
 	SrcPtr = TitleStr;
 	DstPtr = *String;
 	NoAlphaPos = SpcPos = CurPos = 0;
-	CurLine = 0x01;
+	CurLine = 1;
 	if (IsPlayList)
 	{
 		for (CurPos = 0; CurPos < TrkCntDigits + 1; CurPos ++)

@@ -207,7 +207,7 @@ int main(int argc, char* argv[])
 	else if (! stricmp(argv[1], "-SysList"))
 	{
 		printf("System List\n-----------\n");
-		CurArg = 0x00;
+		CurArg = 0;
 		while(SYSTEM_NAMES[CurArg].Abbr != NULL)
 		{
 			printf("%s\t%s\n", SYSTEM_NAMES[CurArg].Abbr, SYSTEM_NAMES[CurArg].NameE);
@@ -216,7 +216,7 @@ int main(int argc, char* argv[])
 		goto EndProgram;
 	}
 
-	for (CmdCnt = 0x01; CmdCnt < argc; CmdCnt ++)
+	for (CmdCnt = 1; CmdCnt < argc; CmdCnt ++)
 	{
 		if (*argv[CmdCnt] != '-')
 			break;	// skip all commands
@@ -238,7 +238,7 @@ int main(int argc, char* argv[])
 			continue;
 		}
 
-		RetVal = TagVGM(CmdCnt - 0x01, argv + 0x01);
+		RetVal = TagVGM(CmdCnt - 1, argv + 1);
 		if (RetVal == 0x10)
 		{
 			// Showed Tag - no write neccessary
@@ -365,7 +365,7 @@ static wchar_t* ReadWStrFromFile(gzFile hFile, UINT32* FilePos, const UINT32 EOF
 
 	gzseek(hFile, CurPos, SEEK_SET);
 	TempStr = TextStr;
-	StrLen = 0x00;
+	StrLen = 0;
 	do
 	{
 		gzread(hFile, &UnicodeChr, 0x02);
@@ -481,7 +481,7 @@ static UINT32 WriteWStrToFile(const FGZ_PTR hFile, const wchar_t* WString)
 	UINT16 UnicodeChr;
 
 	TextStr = WString;
-	WrittenChars = 0x00;
+	WrittenChars = 0;
 	while(*TextStr)
 	{
 		UnicodeChr = (wchar_t)(*TextStr);
@@ -516,12 +516,12 @@ static void Copy2TagStr(wchar_t** TagStr, const char* DataStr)
 	if (DataStr != NULL)
 		DataLen = strlen(DataStr);
 	else
-		DataLen = 0x00;
+		DataLen = 0;
 
-	*TagStr = (wchar_t*)realloc(*TagStr, (DataLen + 0x01) * sizeof(wchar_t));
+	*TagStr = (wchar_t*)realloc(*TagStr, (DataLen + 1) * sizeof(wchar_t));
 	SrcStr = DataStr;
 	DstStr = *TagStr;
-	DataLen = 0x00;
+	DataLen = 0;
 	while(SrcStr && *SrcStr)
 	{
 		if (*SrcStr == '\\')
@@ -564,7 +564,7 @@ static void Copy2TagStr(wchar_t** TagStr, const char* DataStr)
 					}
 					ChrStr ++;
 				}
-				NCRStr[UnicodeChr] = 0x00;
+				NCRStr[UnicodeChr] = '\0';
 				ChrStr ++;
 				if (tolower(*NCRStr) == 'x')
 					UnicodeChr = (UINT16)strtoul(NCRStr + 0x01, NULL, 0x10);
@@ -619,9 +619,9 @@ static void CopySys2TagStr(wchar_t** TagStr, const SYSTEM_SHORT* System, bool Mo
 	DataLen = strlen(DataStr);
 
 	CmdPos = System->Abbr;
-	while(! (*CmdPos == 0x00 || *CmdPos == '*'))
+	while(! (*CmdPos == '\0' || *CmdPos == '*'))
 		CmdPos ++;
-	if (*CmdPos == 0x00)
+	if (*CmdPos == '\0')
 	{
 		CmdPos = NULL;
 
@@ -632,14 +632,14 @@ static void CopySys2TagStr(wchar_t** TagStr, const SYSTEM_SHORT* System, bool Mo
 		CmdPos = CmdStr + (CmdPos - System->Abbr);
 		DoWildcard = true;
 
-		DataLen += strlen(CmdPos) - 0x01;
+		DataLen += strlen(CmdPos) - 1;
 	}
 	CmdPos2 = System->Abbr;
 
-	*TagStr = (wchar_t*)realloc(*TagStr, (DataLen + 0x01) * sizeof(wchar_t));
+	*TagStr = (wchar_t*)realloc(*TagStr, (DataLen + 1) * sizeof(wchar_t));
 	SrcStr = DataStr;
 	DstStr = *TagStr;
-	DataLen = 0x00;
+	DataLen = 0;
 	while(SrcStr && *SrcStr)
 	{
 		if (*SrcStr == '\\')
@@ -660,7 +660,7 @@ static void CopySys2TagStr(wchar_t** TagStr, const SYSTEM_SHORT* System, bool Mo
 		{
 			while(CmdPos2 != NULL && *CmdPos2 != '?')
 			{
-				if (*CmdPos2 == 0x00)
+				if (*CmdPos2 == '\0')
 				{
 					CmdPos2 = NULL;
 					break;
@@ -703,10 +703,10 @@ static void CopySys2TagStr(wchar_t** TagStr, const SYSTEM_SHORT* System, bool Mo
 					}
 					ChrStr ++;
 				}
-				NCRStr[UnicodeChr] = 0x00;
+				NCRStr[UnicodeChr] = '\0';
 				ChrStr ++;
 				if (tolower(*NCRStr) == 'x')
-					UnicodeChr = (UINT16)strtoul(NCRStr + 0x01, NULL, 0x10);
+					UnicodeChr = (UINT16)strtoul(NCRStr + 1, NULL, 0x10);
 				else
 					UnicodeChr = (UINT16)strtoul(NCRStr, NULL, 10);
 
@@ -734,7 +734,7 @@ static void CopySys2TagStr(wchar_t** TagStr, const SYSTEM_SHORT* System, bool Mo
 		DstStr ++;
 		DataLen ++;
 	}
-	*DstStr = 0x0000;
+	*DstStr = L'\0';
 
 	return;
 }
@@ -810,17 +810,17 @@ static UINT8 TagVGM(const int ArgCount, char* ArgList[])
 	if (! ArgCount)
 		ShowTag(0x00);
 	CmdStr = NULL;
-	for (CurArg = 0x00; CurArg < ArgCount; CurArg ++)
+	for (CurArg = 0; CurArg < ArgCount; CurArg ++)
 	{
 		if (CmdStr != NULL)
 			free(CmdStr);
-		//CmdStr = ArgList[CurArg] + 0x01;	// Skip the '-' at the beginning
-		CmdStr = strdup(ArgList[CurArg] + 0x01);	// I need a copy, since I remove the '=' character
+		//CmdStr = ArgList[CurArg] + 1;	// Skip the '-' at the beginning
+		CmdStr = strdup(ArgList[CurArg] + 1);	// I need a copy, since I remove the '=' character
 
 		CmdData = strchr(CmdStr, ':');
 		if (CmdData != NULL)
 		{
-			*CmdData = 0x00;
+			*CmdData = '\0';
 			CmdData ++;
 		}
 
@@ -900,7 +900,7 @@ static UINT8 TagVGM(const int ArgCount, char* ArgList[])
 			{
 				wchar_t* str = VGMTag.strTrackNameJ;
 				VGMTag.strTrackNameJ = VGMTag.strTrackNameE;
-				VGMTag.strTrackNameE = (wchar_t*)realloc(str, (wcslen(VGMTag.strTrackNameJ) + 0x01) * sizeof(wchar_t));
+				VGMTag.strTrackNameE = (wchar_t*)realloc(str, (wcslen(VGMTag.strTrackNameJ) + 1) * sizeof(wchar_t));
 				wcscpy(VGMTag.strTrackNameE, VGMTag.strTrackNameJ);
 			}
 
@@ -1124,8 +1124,8 @@ static UINT8 TagVGM(const int ArgCount, char* ArgList[])
 			else if (! stricmp(CmdStr, "NotesB"))
 			{
 				// copy old Notes-Tag
-				StrLen = wcslen(VGMTag.strNotes);	// +0x01 = Null-Terminator
-				NoteStr = (wchar_t*)malloc((StrLen + 0x01) * sizeof(wchar_t));
+				StrLen = wcslen(VGMTag.strNotes);	// +1 = Null-Terminator
+				NoteStr = (wchar_t*)malloc((StrLen + 1) * sizeof(wchar_t));
 				wcscpy(NoteStr, VGMTag.strNotes);
 
 				// convert new String
@@ -1135,7 +1135,7 @@ static UINT8 TagVGM(const int ArgCount, char* ArgList[])
 				// rewrite Notes-Tag
 				StrLen = wcslen(TempStr) + wcslen(VGMTag.strNotes);
 				VGMTag.strNotes = (wchar_t*)realloc(VGMTag.strNotes,
-													(StrLen + 0x01) * sizeof(wchar_t));
+													(StrLen + 1) * sizeof(wchar_t));
 				wcscpy(VGMTag.strNotes, TempStr);
 				wcscat(VGMTag.strNotes, NoteStr);
 				free(TempStr);
@@ -1143,8 +1143,8 @@ static UINT8 TagVGM(const int ArgCount, char* ArgList[])
 			else if (! stricmp(CmdStr, "NotesE"))
 			{
 				// copy old Notes-Tag
-				StrLen = wcslen(VGMTag.strNotes);	// +0x01 = Null-Terminator
-				NoteStr = (wchar_t*)malloc((StrLen + 0x01) * sizeof(wchar_t));
+				StrLen = wcslen(VGMTag.strNotes);	// +1 = Null-Terminator
+				NoteStr = (wchar_t*)malloc((StrLen + 1) * sizeof(wchar_t));
 				wcscpy(NoteStr, VGMTag.strNotes);
 
 				// convert new String
@@ -1154,7 +1154,7 @@ static UINT8 TagVGM(const int ArgCount, char* ArgList[])
 				// rewrite Notes-Tag
 				StrLen = wcslen(VGMTag.strNotes) + wcslen(TempStr);
 				VGMTag.strNotes = (wchar_t*)realloc(VGMTag.strNotes,
-													(StrLen + 0x01) * sizeof(wchar_t));
+													(StrLen + 1) * sizeof(wchar_t));
 				wcscpy(VGMTag.strNotes, NoteStr);
 				wcscat(VGMTag.strNotes, TempStr);
 				free(TempStr);
@@ -1176,17 +1176,17 @@ static UINT8 TagVGM(const int ArgCount, char* ArgList[])
 		if (VGMHead.lngGD3Offset)
 		{
 			//					(Len of String + Null-Terminator) * Character Size (0x02)
-			VGMTag.lngTagLength = (wcslen(VGMTag.strTrackNameE) + 0x01) * 0x02 +
-									(wcslen(VGMTag.strTrackNameJ) + 0x01) * 0x02 +
-									(wcslen(VGMTag.strGameNameE) + 0x01) * 0x02 +
-									(wcslen(VGMTag.strGameNameJ) + 0x01) * 0x02 +
-									(wcslen(VGMTag.strSystemNameE) + 0x01) * 0x02 +
-									(wcslen(VGMTag.strSystemNameJ) + 0x01) * 0x02 +
-									(wcslen(VGMTag.strAuthorNameE) + 0x01) * 0x02 +
-									(wcslen(VGMTag.strAuthorNameJ) + 0x01) * 0x02 +
-									(wcslen(VGMTag.strReleaseDate) + 0x01) * 0x02 +
-									(wcslen(VGMTag.strCreator) + 0x01) * 0x02 +
-									(wcslen(VGMTag.strNotes) + 0x01) * 0x02;
+			VGMTag.lngTagLength = (wcslen(VGMTag.strTrackNameE) + 1) * 0x02 +
+									(wcslen(VGMTag.strTrackNameJ) + 1) * 0x02 +
+									(wcslen(VGMTag.strGameNameE) + 1) * 0x02 +
+									(wcslen(VGMTag.strGameNameJ) + 1) * 0x02 +
+									(wcslen(VGMTag.strSystemNameE) + 1) * 0x02 +
+									(wcslen(VGMTag.strSystemNameJ) + 1) * 0x02 +
+									(wcslen(VGMTag.strAuthorNameE) + 1) * 0x02 +
+									(wcslen(VGMTag.strAuthorNameJ) + 1) * 0x02 +
+									(wcslen(VGMTag.strReleaseDate) + 1) * 0x02 +
+									(wcslen(VGMTag.strCreator) + 1) * 0x02 +
+									(wcslen(VGMTag.strNotes) + 1) * 0x02;
 			VGMHead.lngEOFOffset = VGMHead.lngGD3Offset + 0x0C + VGMTag.lngTagLength;
 		}
 		else
@@ -1380,7 +1380,7 @@ char* ConvertWStr2ASCII_NCR(const wchar_t* WideStr)
 	// HTML NCR: &#xABCD;
 	// Length;   12345678
 	StrLen = wcslen(WideStr);
-	RetStr = (char*)malloc((StrLen * 0x08) + 0x01);	// space for 1 NCR for every char
+	RetStr = (char*)malloc((StrLen * 0x08) + 1);	// space for 1 NCR for every char
 
 	SrcStr = WideStr;
 	DstStr = RetStr;
@@ -1400,7 +1400,7 @@ char* ConvertWStr2ASCII_NCR(const wchar_t* WideStr)
 		}
 		SrcStr ++;
 	}
-	*DstStr = 0x00;
+	*DstStr = '\0';
 
 	return RetStr;
 }
@@ -1414,7 +1414,7 @@ char* ConvertWStr2UTF8(const wchar_t* WideStr)
 	UINT16 UnicodeChr;
 
 	StrLen = wcslen(WideStr);
-	RetStr = (char*)malloc((StrLen * 0x04) + 0x01);	// space for 4 Bytes per char
+	RetStr = (char*)malloc((StrLen * 0x04) + 1);	// space for 4 Bytes per char
 
 	SrcStr = WideStr;
 	DstStr = RetStr;
@@ -1424,7 +1424,7 @@ char* ConvertWStr2UTF8(const wchar_t* WideStr)
 		DstStr += ConvertUnicode2UTF8(DstStr, UnicodeChr);
 		SrcStr ++;
 	}
-	*DstStr = 0x00;
+	*DstStr = '\0';
 
 	return RetStr;
 }

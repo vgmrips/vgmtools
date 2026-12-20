@@ -258,11 +258,11 @@ static bool OpenVGMFile(const char* FileName)
 	if (TempLng)
 	{
 #ifdef WIN32
-		CurTrkEntry->Title = (char*)malloc(TempLng + 0x01);
-		WideCharToMultiByte(CP_ACP, 0x00, VGMTag.strTrackNameE, -1, CurTrkEntry->Title, TempLng + 0x01, "_", NULL);
+		CurTrkEntry->Title = (char*)malloc(TempLng + 1);
+		WideCharToMultiByte(CP_ACP, 0x00, VGMTag.strTrackNameE, -1, CurTrkEntry->Title, TempLng + 1, "_", NULL);
 		CurTrkEntry->Title[TempLng] = '\0';
 #else
-		CurTrkEntry->Title = (char*)malloc(TempLng + 0x01);
+		CurTrkEntry->Title = (char*)malloc(TempLng + 1);
 		wcstombs(CurTrkEntry->Title, VGMTag.strTrackNameE, TempLng);
 #endif
 	}
@@ -300,7 +300,7 @@ static wchar_t* ReadWStrFromFile(gzFile hFile, UINT32* FilePos, UINT32 EOFPos)
 
 	gzseek(hFile, CurPos, SEEK_SET);
 	TempStr = TextStr;
-	StrLen = 0x00;
+	StrLen = 0;
 	do
 	{
 		gzread(hFile, &UnicodeChr, 0x02);
@@ -359,7 +359,7 @@ static void ReadPlaylist(const char* FileName)
 		//RetStr = strchr(TempStr, 0x0D);
 		//if (RetStr)
 		//	*RetStr = '\0';	// remove NewLine-Character
-		RetStr = TempStr + strlen(TempStr) - 0x01;
+		RetStr = TempStr + strlen(TempStr) - 1;
 		while(RetStr >= TempStr && *RetStr < 0x20)
 		{
 			*RetStr = '\0';	// remove NewLine-Characters

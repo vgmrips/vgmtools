@@ -101,7 +101,7 @@ int main(int argc, char* argv[])
 #ifdef WIN32
 	PLMode = false;
 
-	if (FileName[strlen(FileName - 0x01)] != '\\')
+	if (FileName[strlen(FileName - 1)] != '\\')
 	{
 		if (! (GetFileAttributes(FileName) & FILE_ATTRIBUTE_DIRECTORY))
 		{
@@ -300,7 +300,7 @@ static void ReadDirectory(const char* DirName)
 
 	TempPnt = strrchr(FilePath, '\\');
 	if (TempPnt != NULL)
-		TempPnt[0x01] = 0x00;
+		TempPnt[1] = '\0';
 	numChrs = snprintf(FileName, MAX_PATH, "%s%s", FilePath, "*.wav");
 	if (numChrs < 0 || numChrs >= MAX_PATH)
 	{
@@ -365,7 +365,7 @@ static void ReadPlaylist(const char* FileName)
 	{
 		RetStr ++;
 		strncpy(TempStr, FileName, RetStr - FileName);
-		TempStr[RetStr - FileName] = 0x00;
+		TempStr[RetStr - FileName] = '\0';
 		strcpy(FilePath, TempStr);
 	}
 	else
@@ -377,7 +377,7 @@ static void ReadPlaylist(const char* FileName)
 	if (hFile == NULL)
 		return;
 
-	LineNo = 0x00;
+	LineNo = 0;
 	IsV2Fmt = false;
 	METASTR_LEN = strlen(M3UV2_META);
 	while(! feof(hFile))
@@ -387,11 +387,11 @@ static void ReadPlaylist(const char* FileName)
 			break;
 		//RetStr = strchr(TempStr, 0x0D);
 		//if (RetStr)
-		//	*RetStr = 0x00;	// remove NewLine-Character
-		RetStr = TempStr + strlen(TempStr) - 0x01;
+		//	*RetStr = '\0';	// remove NewLine-Character
+		RetStr = TempStr + strlen(TempStr) - 1;
 		while(RetStr >= TempStr && *RetStr < 0x20)
 		{
-			*RetStr = 0x00;	// remove NewLine-Characters
+			*RetStr = '\0';	// remove NewLine-Characters
 			RetStr --;
 		}
 		if (! strlen(TempStr))
