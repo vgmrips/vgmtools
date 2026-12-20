@@ -155,15 +155,42 @@ int main( int argc, char** argv )
 	free( in_data );
 	
 	// write output
+	char* out_fn = NULL;
+	const char* out_arg;
 	if ( arg + 1 < argc )
+	{
+		// use second parameter as output file path
 		arg++;
-	gzFile out_file = gzopen( argv [arg], "wb9" ); // max compression
+		out_arg = argv [arg];
+	}
+	else
+	{
+		// generate new output file path by replacing the file extension with ".vgz"
+		out_fn = (char*)malloc( strlen( argv [arg] ) + 8 );	// add space (at least 4 characters) for new file extension
+		strcpy( out_fn, argv [arg] );
+		
+		char* base = out_fn;
+		char* sep = strrchr( base, '/' );
+		if ( sep != NULL )
+			base = sep + 1;
+		sep = strrchr( base, '\\' );
+		if ( sep != NULL )
+			base = sep + 1;
+		sep = strrchr( base, '.' );
+		if ( sep != NULL )
+			base = sep;
+		strcpy(base, ".vgz");
+		out_arg = out_fn;
+	}
+	gzFile out_file = gzopen( out_arg, "wb9" ); // max compression
 	if ( !out_file )
 		throw_error( "Couldn't open output file" );
 	if ( gzwrite( out_file, out_data, out_size ) < out_size )
 		throw_error( "Error writing output" );
 	gzclose( out_file );
 	free( out_data );
+	if ( out_fn != NULL )
+		free( out_fn );
 	
 	return 0;
 }

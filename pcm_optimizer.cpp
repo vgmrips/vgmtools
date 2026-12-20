@@ -656,9 +656,12 @@ const char* update_vgm_header( void* header )
 	
 	if ( version < 0x110 )
 	{
-		h->noise_feedback [0] = 9;
-		h->noise_feedback [1] = 0;
-		h->noise_width = 16;
+		if ( get_le32( h->psg_rate ) )
+		{
+			h->noise_feedback [0] = 9;
+			h->noise_feedback [1] = 0;
+			h->noise_width = 16;
+		}
 		set_le32( h->ym2612_rate, get_le32( h->ym2413_rate ) );
 		set_le32( h->ym2413_rate, 0 );
 	}
