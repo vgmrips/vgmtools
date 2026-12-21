@@ -21,7 +21,7 @@ static void WriteVGMData2Txt(FILE* hFile);
 
 
 
-static const UINT32 minWaitSize = 200;
+static const UINT32 minWaitSize = 40;
 VGM_HEADER VGMHead;
 UINT32 VGMDataLen;
 UINT8* VGMData;

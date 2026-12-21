@@ -213,7 +213,7 @@ static const int multipcm_val2chan[] =
 	21,22,23,24,25,26,27, -1,
 };
 
-static const char* OPX_SYNC_TYPES[0x04] = {"4op FM", "2x 2op FM", "3op FM + PCM", "PCM"};
+static const char* OPX_SYNC_TYPES[0x04] = {"4op FM", "2x 2op FM", "3op FM + 1xPCM", "4xPCM"};
 static const float OPX_PCM_DBVol[0x10] =
 {	  0.0f,  2.5f,  6.0f,  8.5f, 12.0f, 14.5f, 18.1f, 20.6f,
 	 24.1f, 26.6f, 30.1f, 32.6f, 36.1f, 96.1f, 96.1f, 96.1f};
@@ -1975,15 +1975,6 @@ void ymf278b_write(char* TempStr, UINT8 Port, UINT8 Register, UINT8 Data)
 	return;
 }
 
-/*void ymf271_write(char* TempStr, UINT8 Port, UINT8 Register, UINT8 Data)
-{
-	WriteChipID(0x0E);
-
-	sprintf(TempStr, "%sPort %x Reg 0x%02X Data 0x%02X", ChipStr, Port, Register, Data);
-
-	return;
-}*/
-
 void rf5c164_reg_write(char* TempStr, UINT8 Register, UINT8 Data)
 {
 	WriteChipID(0x10);
@@ -2204,7 +2195,7 @@ static void ymf271_write_fm(char* TempStr, UINT8 Port, UINT8 Register, UINT8 Dat
 	SlotReg = (Register >> 4) & 0x0F;
 	if (SlotNum >= 12 || 12 * Port > 48)
 	{
-		sprintf(RedirectStr, "Progrmm Error");
+		sprintf(RedirectStr, "Program Error");
 		return;
 	}
 
@@ -2251,24 +2242,24 @@ static void ymf271_write_fm(char* TempStr, UINT8 Port, UINT8 Register, UINT8 Dat
 		switch(CacheYMF271[ChpCur].group_sync[SlotNum])
 		{
 		case 0:		// 4 slot mode
-			sprintf(TempStr, "4-Slot (%u/%u/%u/%u): %s", (12 * 0) + SlotNum,
+			sprintf(TempStr, "Slots %u/%u/%u/%u (FM): %s", (12 * 0) + SlotNum,
 					(12 * 1) + SlotNum, (12 * 2) + SlotNum, (12 * 3) + SlotNum, WriteStr);
 			break;
 		case 1:		// 2x 2 slot mode
 			if (Port == 0)		// Slot 1 - Slot 3
 			{
-				sprintf(TempStr, "2x 2-Slot (%u/%u): %s",
+				sprintf(TempStr, "Slots %u/%u (FM): %s",
 						(12 * 0) + SlotNum, (12 * 2) + SlotNum, WriteStr);
 			}
 			else				// Slot 2 - Slot 4
 			{
-				sprintf(TempStr, "2x 2-Slot (%u/%u): %s",
+				sprintf(TempStr, "Slots %u/%u (FM): %s",
 						(12 * 1) + SlotNum, (12 * 3) + SlotNum, WriteStr);
 			}
 			break;
 		case 2:		// 3 slot + 1 slot mode
 			// 1 slot is handled normally
-			sprintf(TempStr, "3+1-Slot (%u/%u/%u): %s",
+			sprintf(TempStr, "Slots %u/%u/%u (FM): %s",
 					(12 * 0) + SlotNum, (12 * 1) + SlotNum, (12 * 2) + SlotNum, WriteStr);
 			break;
 		default:
@@ -2278,7 +2269,7 @@ static void ymf271_write_fm(char* TempStr, UINT8 Port, UINT8 Register, UINT8 Dat
 	}
 	else		// write register normally
 	{
-		sprintf(TempStr, "Slot %u: %s", (12 * Port) + SlotNum, WriteStr);
+		sprintf(TempStr, "Slot %u (FM): %s", (12 * Port) + SlotNum, WriteStr);
 	}
 
 	return;
@@ -2337,7 +2328,7 @@ void ymf271_write(char* TempStr, UINT8 Port, UINT8 Register, UINT8 Data)
 				sprintf(WriteStr, "Invalid Register");
 				break;
 			}
-			sprintf(RedirectStr, "Slot %u PCM Write: %s", SlotNum, WriteStr);
+			sprintf(RedirectStr, "Slot %u (PCM): %s", SlotNum, WriteStr);
 		}
 		break;
 	case 0x06:
@@ -2345,14 +2336,15 @@ void ymf271_write(char* TempStr, UINT8 Port, UINT8 Register, UINT8 Data)
 		{
 			if ((Register & 0x03) == 0x03)
 			{
-				sprintf(RedirectStr, "Group Register: Invalid Channel");
+				sprintf(RedirectStr, "Group Register: Invalid Group");
 				break;
 			}
 
 			SlotNum = ((Register & 0x0F) / 0x04 * 0x03) + (Register & 0x03);
 			CacheYMF271[ChpCur].group_sync[SlotNum] = Data & 0x03;
-			sprintf(RedirectStr, "Group Register: Slot %u, Sync Mode: %u (%s)",
-					SlotNum, Data & 0x03, OPX_SYNC_TYPES[Data & 0x03]);
+			sprintf(RedirectStr, "Group Mode: Slots %u/%u/%u/%u, Sync Mode: %u (%s)",
+					0 + SlotNum, 12 + SlotNum, 24 + SlotNum, 36 + SlotNum,
+					Data & 0x03, OPX_SYNC_TYPES[Data & 0x03]);
 		}
 		else
 		{
