@@ -32,6 +32,7 @@ by Valley Bell (@valleybell)
 [vgm2txt - VGM Text Writer](#vgm-text-writer-vgm2txt)  
 [vgmlpfnd - VGM Loop Finder](#vgm-loop-finder-vgmlpfnd)  
 [vgmmerge - VGM Merger](#vgm-merger-vgmmerge)  
+[Python scripts][#python-scripts]
 
 ### DRO to VGM Converter (dro2vgm)
 
@@ -487,6 +488,30 @@ Usage: `vgmmerge [-f:#] [-nodual] Input1.vgm Input2.vgm [Output.vgm]`
 
 **Note:** You can get quite many warnings if you merge multiple vgms with the same chips, but different chip attributes (e.g. clocks).
 
+
+## Python scripts
+
+### VGM v1.70 Chip Clock/Volume Header insertion tool (vgm-chip-volume.py)
+
+This script allows you to insert/replace the VGM v1.70 chip clock/volume headers.
+
+In order to do so, you have to edit the `ChipClockHeaders` and/or `ChipVolumeHeaders` lists first.
+Then you just run the script using:
+
+```sh
+python vgm-chip-volume.py "file.vgm" "file-patched.vgm"
+```
+
+### K007232 channel volume adjustment (vgm-k007232-vol-fix.py)
+
+This script allows you set the K007232 channel volume/balance. (VGM command `41 10..13 xx`)
+
+In order to do so, you have to edit the `K007232_ChannelVolume` list first.
+Then you just run the script using:
+
+```sh
+python vgm-k007232-vol-fix.py "file.vgm" "file-patched.vgm"
+```
 
 ## General Notes
 - Almost all inputs can also be given through the command line.
