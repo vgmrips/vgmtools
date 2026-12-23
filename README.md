@@ -2,12 +2,14 @@
 by Valley Bell (@valleybell)
 
 ## Tool List
+[dacopt - VGM DAC Optimizer](#vgm-dac-optimizer-optdac)  
 [dro2vgm - DRO to VGM Converter](#dro-to-vgm-converter-dro2vgm)  
 [imf2vgm - IMF to VGM Converter](#imf-to-vgm-converter-imf2vgm)  
 [opl_23 - OPL 2<->3 Converter](#opl-2-3-converter-opl_23)  
 [opt_oki - VGM OKIM6258 Optimizer](#vgm-okim6258-optimizer-opt_oki)  
-[optdac - VGM DAC Optimizer](#vgm-dac-optimizer-optdac)  
-[optvgm32 - VGM PWM Optimizer](#vgm-pwm-optimizer-optvgm32)  
+[optdac - VGM YM2612 DAC cleanup](#vgm-ym2612-dac-cleanup) (not for general use)  
+[optvgm - VGM YM2612 DAC Optimizer](#vgm-ym2612-dac-optimizer]
+[optvgm32 - VGM PWM Optimizer](#vgm-pwm-optimizer-optvgm32) (tool in pre-alpha state)  
 [optvgmrf - VGM RF-PCM Optimizer](#vgm-rf-pcm-optimizer-optvgmrf)  
 [raw2vgm - RAW to VGM Converter](#raw-to-vgm-converter-raw2vgm)  
 [vgm_cmp - VGM Compressor](#vgm-compressor-vgm_cmp)  
@@ -33,6 +35,20 @@ by Valley Bell (@valleybell)
 [vgmlpfnd - VGM Loop Finder](#vgm-loop-finder-vgmlpfnd)  
 [vgmmerge - VGM Merger](#vgm-merger-vgmmerge)  
 [Python scripts][#python-scripts]
+
+### VGM DAC Optimizer (dacopt)
+
+This tool takes VGM writes and turns them into DAC/PCM stream blocks.
+The process is slightly lossy.
+
+Run it without parameters to get a usage overview.
+
+Supported chips:
+
+- YM2612 DAC (Note: not allowed to be used for MegaDrive VGMs on vgmrips)
+- 32X PWM
+- HuC6280 DAC
+
 
 ### DRO to VGM Converter (dro2vgm)
 
@@ -71,6 +87,8 @@ It can help you if you accidentally logged music with the wrong "oplmode" settin
 
 The tool can convert in 3 ways and performs additional actions, depending on the mode.
 
+* Mode `32`: convert OPL3 to single OPL2
+	- This assumes that the OPL3 chip is kept in OPL2 mode and will discard the additonal OPL3 channels.
 * Mode `3d2`: convert OPL3 to Dual OPL2 (L/R hard-panned)
 	- enforces "waveform select" enable (register 01h, data 20h)
 	- warns when Dual OPL2 panning will be different from original OPL3 panning
@@ -94,7 +112,7 @@ The fuzzy comparision can be disabled using the `-nofuzz` parameter.
 
 The tool will dump all PCM samples if you pass the `-dump` parameter.
 
-### VGM DAC Optimizer (optdac)
+### VGM YM2612 DAC cleanup (optdac)
 
 This tool cleans up YM2612 DAC writes.
 
@@ -110,6 +128,12 @@ This allows optvgm to work better on VGM logs of this game.
 This is a very special case though and using the tool on games that don't constantly write to the DAC might make the optvgm optimization worse. So please use with caution!
 
 
+### VGM YM2612 DAC Optimizer (optvgm)
+
+This tool optimizes YM2612 DAC writes in a lossless way.
+It is a must-use tool for Sega MegaDrive logs.
+
+
 ### VGM PWM Optimizer (optvgm32)
 
 ***NOTE:** still in pre-alpha and not for public use*
@@ -117,6 +141,8 @@ This is a very special case though and using the tool on games that don't consta
 This tool is supposed to optimize the Sega 32X PWM data writes into data blocks.
 
 I never got the actual detection of "repeating data" done, so right now it just turns everything into one large stream. (with synchronization commands every second)
+
+Use dacopt instead.
 
 
 ### VGM RF-PCM Optimizer (optvgmrf)
@@ -152,13 +178,14 @@ Notes:
 
 - The tool resets its internal data at the Loop Offset to make loops safer.
 - Although there is a loss of data, a sample-by-sample comparison results in the exactly same output. (verified with T6W28, YM2413, YM2612, RF5C68, AY8910, YMF271, YMF262, YMZ280B, Y8950)
-- NEVER use this tool on untrimmed files. Trimming will NOT work vgm_trim.
+- NEVER use this tool on untrimmed files. It will make trimming/looping with vgm\_trim very hard.
 - Nevertheless it can be useful to use this tool with `-justtmr` on (a copy of) an untrimmed file.
 
 
 ### VGM Command Counter (vgm_cnt)
 
 This tool counts the commands/notes for each chip.
+This allows you to easily check for used and unused sound chips in VGM logs.
 
 TODO: better description
 
@@ -221,7 +248,7 @@ Note: Even delays of 65535 samples are rounded. (e.g. to 65415 for 60 Hz)
 
 ### VGM Mono (vgm_mono)
 
-This tool makes VGMs mono, works with YM2610, YMF278B, YMW258/MultiPCM and X1-010.
+This tool makes VGMs mono, works with RF5C68, YM2151, YM2610, YM2612, YMF278B, YMW258/MultiPCM and X1-010.
 
 TODO: better description
 
@@ -307,12 +334,15 @@ The file size of optimized files usually decreases to 5-10%.
 Before any data is stripped, vgm_sro will display all ROM Regions. So you can see what data is stripped.
 
 The following chips are supported:
+- BSMT2000
 - C140
 - C219
 - C352
 - ES5503
-- ES5506
+- ICS2115
 - Irem GA20
+- K005289
+- K007232
 - K053260
 - K054539
 - NES APU (DPCM data)
@@ -419,9 +449,12 @@ This tool converts a VGM to a text file.
 
 It's not as good as the vgm2txt of VGMTool (it doesn't print note names or frequencies), but supports VGM version 1.60 and almost all current chips.
 
+Commandline Usage: `vgm2txt [-NoWait] Input.vgm StartTime EndTime [Output.txt]`
+
 Notes:
+- `-NoWait` outputs in an alternate mode that omits tiny waits (<40 samples)
 - unsupported are: YM2413, PWM, SCSP, ES5505/6, Irem GA20
-- note names are supported for YM2151, because of the way the chip works.
+- note names are supported for YM2151 only, because of the way the chip works.
 
 
 ### VGM Loop Finder (vgmlpfnd)
