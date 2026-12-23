@@ -3102,8 +3102,16 @@ bool okim5205_write(UINT8 Port, UINT8 Data)
 	Data &= 0x0F;
 	switch (Port & 0x07)
 	{
+	case 0x00:	// reset line
+	case 0x02:	// CLK line
+		break;
 	case 0x01: // doesn't strip data write
 		return true;
+	case 0x04:	// prescaler
+	case 0x05:	// bit width
+		if (! DoOKI6258)
+			return true;	// keep for possible later optimization
+		break;
 	}
 
 	if (! chip->RegFirst[Port] && Data == chip->RegData[Port])
