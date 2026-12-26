@@ -81,13 +81,13 @@ int main(int argc, char* argv[])
 		//printf("(no command)  like -ShowTag\n");
 		printf("    -Help         Show this help\n");
 		printf("    -ChipCmdList  List all supported chips with SetHzxx command\n");
-		printf("    -StripList    List all supported chips and channels for the Stip command\n");
+		printf("    -StripList    List all supported chips and channels for the Strip command\n");
 		//printf("    -xxxxxxxxx  xxxxxxxxxxxxxxxxxx (following commands are ignored)\n");
 		printf("\n");
 		printf("Patching Commands:\n");
 		printf("Command format: -command:value\n");
 		printf("    -SetVer       Set Header-Version (e.g. 1.51, don't use with v1.00-1.10)\n");
-		printf("    -UpdateVer    Update Header-Version (additional changes if neccessary)\n");
+		printf("    -UpdateVer    Update Header-Version (additional changes if necessary)\n");
 		printf("    -MinHeader    Minimize Header Size (v1.50+, useful after stripping chips)\n");
 		printf("    -MinVer       Minimize VGM Version (v1.50+, useful after stripping chips)\n");
 		printf("    -SetRate      Sets the Playback rate (v1.01+)\n");
@@ -281,7 +281,7 @@ int main(int argc, char* argv[])
 		}
 		/*else if (! RetVal)
 		{
-			// Showed Tag - no write neccessary
+			// Showed Tag - no write necessary
 		}*/
 		printf("\n");
 	}
@@ -360,7 +360,7 @@ static bool OpenVGMFile(const char* FileName, bool* Compressed)
 	gzread(hFile, &VGMHead, sizeof(VGM_HEADER));
 	ZLIB_SEEKBUG_CHECK(VGMHead);
 
-	// I skip the Header preperations. I'll deal with that later
+	// I skip the Header preparations. I'll deal with that later
 
 	if (VGMHead.lngVersion < 0x150)
 		RealHdrSize = 0x40;
