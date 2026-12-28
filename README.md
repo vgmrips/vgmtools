@@ -2,13 +2,13 @@
 by Valley Bell (@valleybell)
 
 ## Tool List
-[dacopt - VGM DAC Optimizer](#vgm-dac-optimizer-optdac)  
+[dacopt - VGM DAC Optimizer](#vgm-dac-optimizer-dacopt)  
 [dro2vgm - DRO to VGM Converter](#dro-to-vgm-converter-dro2vgm)  
 [imf2vgm - IMF to VGM Converter](#imf-to-vgm-converter-imf2vgm)  
 [opl_23 - OPL 2<->3 Converter](#opl-2-3-converter-opl_23)  
 [opt_oki - VGM OKIM6258 Optimizer](#vgm-okim6258-optimizer-opt_oki)  
-[optdac - VGM YM2612 DAC cleanup](#vgm-ym2612-dac-cleanup) (not for general use)  
-[optvgm - VGM YM2612 DAC Optimizer](#vgm-ym2612-dac-optimizer]
+[optdac - VGM YM2612 DAC cleanup](#vgm-ym2612-dac-cleanup-optdac) (not for general use)  
+[optvgm - VGM YM2612 DAC Optimizer](#vgm-ym2612-dac-optimizer-optvgm)  
 [optvgm32 - VGM PWM Optimizer](#vgm-pwm-optimizer-optvgm32) (tool in pre-alpha state)  
 [optvgmrf - VGM RF-PCM Optimizer](#vgm-rf-pcm-optimizer-optvgmrf)  
 [raw2vgm - RAW to VGM Converter](#raw-to-vgm-converter-raw2vgm)  
@@ -34,7 +34,7 @@ by Valley Bell (@valleybell)
 [vgm2txt - VGM Text Writer](#vgm-text-writer-vgm2txt)  
 [vgmlpfnd - VGM Loop Finder](#vgm-loop-finder-vgmlpfnd)  
 [vgmmerge - VGM Merger](#vgm-merger-vgmmerge)  
-[Python scripts][#python-scripts]
+[Python scripts](#python-scripts)
 
 ### VGM DAC Optimizer (dacopt)
 
