@@ -8,7 +8,7 @@ by Valley Bell (@valleybell)
 [opl_23 - OPL 2<->3 Converter](#opl-2-3-converter-opl_23)  
 [opt_oki - VGM OKIM6258 Optimizer](#vgm-okim6258-optimizer-opt_oki)  
 [optdac - VGM YM2612 DAC cleanup](#vgm-ym2612-dac-cleanup) (not for general use)  
-[optvgm - VGM YM2612 DAC Optimizer](#vgm-ym2612-dac-optimizer]
+[optvgm - VGM YM2612 DAC Optimizer](#vgm-ym2612-dac-optimizer)
 [optvgm32 - VGM PWM Optimizer](#vgm-pwm-optimizer-optvgm32) (tool in pre-alpha state)  
 [optvgmrf - VGM RF-PCM Optimizer](#vgm-rf-pcm-optimizer-optvgmrf)  
 [raw2vgm - RAW to VGM Converter](#raw-to-vgm-converter-raw2vgm)  
